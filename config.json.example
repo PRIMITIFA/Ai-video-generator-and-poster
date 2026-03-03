@@ -8,13 +8,6 @@
     "height": 1024,
     "aspect_ratio": "9:16"
   },
-  "api_keys": {
-    "replicate_api_key": "${REPLICATE_API_KEY}",
-    "tiktok_api_key": "${TIKTOK_API_KEY}",
-    "instagram_api_key": "${INSTAGRAM_API_KEY}",
-    "youtube_api_key": "${YOUTUBE_API_KEY}",
-    "fal_api_key": "${FAL_API_KEY}"
-  },
   "posting": {
     "tiktok_enabled": false,
     "instagram_enabled": false,
@@ -28,14 +21,24 @@
       "description": "New User Welcome"
     },
     {
-      "time": "14:00",
+      "time": "12:00",
       "prompts": [8],
       "description": "Top Deals & Limited Offers"
     },
     {
-      "time": "20:00",
+      "time": "15:00",
       "prompts": [7],
       "description": "Players Making Money"
+    },
+    {
+      "time": "18:00",
+      "prompts": [1],
+      "description": "Valorant Skins"
+    },
+    {
+      "time": "21:00",
+      "prompts": [4],
+      "description": "CS2 Skins"
     }
   ],
   "output": {

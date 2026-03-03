@@ -12,6 +12,7 @@ import json
 import logging
 import argparse
 import subprocess
+import random
 from datetime import datetime, time
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -51,11 +52,13 @@ CONFIG = {
         "use_test_mode": True,  # Test without posting
     },
 
-    # SCHEDULING
+    # SCHEDULING - 5 VIDEOS PER DAY
     "schedule": [
-        {"time": "09:00", "prompts": [9]},      # Becomes Top Trader
-        {"time": "14:00", "prompts": [8]},      # Top Deals Today
-        {"time": "20:00", "prompts": [1]},      # Valorant Skins
+        {"time": "09:00", "prompts": [9]},      # Morning: New User Welcome
+        {"time": "12:00", "prompts": [8]},      # Noon: Top Deals
+        {"time": "15:00", "prompts": [7]},      # Afternoon: Making Money
+        {"time": "18:00", "prompts": [1]},      # Evening: Valorant Skins
+        {"time": "21:00", "prompts": [4]},      # Night: CS2 Skins
     ],
 
     # OUTPUT
@@ -86,7 +89,7 @@ def setup_logging():
 logger = setup_logging()
 
 # ═══════════════════════════════════════════════════════════════════════════
-# 10 PLAYERTRADEHUB PROMPTS
+# PLAYERTRADEHUB PROMPTS
 # ═══════════════════════════════════════════════════════════════════════════
 
 PLAYERTRADEHUB_PROMPTS = [
@@ -244,6 +247,150 @@ PLAYERTRADEHUB_PROMPTS = [
         "platforms": ["TikTok", "YouTube"],
         "expected_views": "12K-50K",
         "hooks": ["Gamification drives engagement", "Achievement/mastery appeals to competitive players"]
+    },
+    {
+        "id": 11,
+        "title": "Rocket League Item Trading",
+        "prompt": """Create a high-octane 15-second vertical video for Rocket League item trading on PlayerTradeHub.
+        Showcase Black Dieci wheels, Titanium White Octane, and Alpha Boost in action.
+        Use fast cuts synced to a techno beat. Show cars doing aerial goals with these items.
+        Overlays: "TITANIUM WHITE", "ALPHA ITEMS", "INSTANT TRADE".
+        Neon orange and blue color scheme. End with "Drive Your Dream Car - PlayerTradeHub.com".
+        Target: Rocket League competitive players and traders.""",
+        "platforms": ["TikTok", "Instagram"],
+        "expected_views": "15K-60K",
+        "hooks": ["Dream car visuals", "High value item showcase"]
+    },
+    {
+        "id": 12,
+        "title": "Fortnite Account Marketplace",
+        "prompt": """Generate a 15-second vertical video showcasing rare Fortnite skins on PlayerTradeHub.
+        Display OG skins like Renegade Raider, Aerial Assault Trooper, and Black Knight.
+        Show emote dances and victory royale screens.
+        Text overlays: "OG SKINS", "SECURE ACCOUNT TRANSFER", "FULL ACCESS".
+        Vibrant, cartoony, but premium visual style. Upbeat pop/dance music.
+        CTA: "Get Your OG Account - PlayerTradeHub.com".
+        Target: Fortnite players wanting rare/OG status.""",
+        "platforms": ["TikTok", "YouTube"],
+        "expected_views": "20K-80K",
+        "hooks": ["Nostalgia for OG skins", "Status symbol appeal"]
+    },
+    {
+        "id": 13,
+        "title": "Safe & Secure Trading Guarantee",
+        "prompt": """Create a 15-second trust-building video for PlayerTradeHub.
+        Focus on security features: Shield icons, lock animations, "Escrow Protection" text.
+        Show a smooth transaction flow: Buyer pays -> Funds held -> Item delivered -> Seller paid.
+        Calm, professional, trustworthy blue and white color scheme.
+        Text: "100% MONEY BACK GUARANTEE", "NO SCAMS", "VERIFIED SELLERS".
+        Gentle, reassuring background music.
+        CTA: "Trade with Confidence - PlayerTradeHub.com".
+        Target: Cautious users, parents, high-value traders.""",
+        "platforms": ["YouTube", "Instagram"],
+        "expected_views": "5K-20K",
+        "hooks": ["Safety is the #1 concern", "Visualizing the protection process"]
+    },
+    {
+        "id": 14,
+        "title": "Rust Skins & Base Decor",
+        "prompt": """Generate a 15-second gritty video for Rust skins on PlayerTradeHub.
+        Show glowing deployables (Neon signs, specialized boxes) inside a metal base.
+        Highlight expensive weapon skins like the Alien Red AK or Glory SAR.
+        Dark, atmospheric lighting with neon accents.
+        Text: "GLOWING SKINS", "BASE UPGRADES", "MARKETPLACE STEALS".
+        Industrial/Rock soundtrack.
+        CTA: "Upgrade Your Wipe - PlayerTradeHub.com".
+        Target: Rust survivalists and clan players.""",
+        "platforms": ["TikTok", "YouTube"],
+        "expected_views": "8K-30K",
+        "hooks": ["Base customization appeal", "Tactical advantage of glowing sights"]
+    },
+    {
+        "id": 15,
+        "title": "Fast Payouts & Cashout",
+        "prompt": """Create a 15-second video highlighting fast cashouts on PlayerTradeHub.
+        Show a 'Withdraw' button being clicked, followed by instant notification on a phone: "Funds Received".
+        Show support for PayPal, Crypto, Bank Transfer icons flying into a digital wallet.
+        Fast, dynamic motion graphics. Gold and green money themes.
+        Text: "INSTANT CASHOUTS", "LOW FEES", "GET PAID TODAY".
+        Sound effect of cash register or notification ping.
+        CTA: "Turn Skins into Cash - PlayerTradeHub.com".
+        Target: Sellers, grinders, traders looking for liquidity.""",
+        "platforms": ["TikTok", "Instagram"],
+        "expected_views": "12K-50K",
+        "hooks": ["Instant gratification", "Liquidity is key for sellers"]
+    },
+    {
+        "id": 16,
+        "title": "GTA Online Modded Accounts",
+        "prompt": """Generate a 15-second video for GTA Online services on PlayerTradeHub.
+        Show a garage full of supercars, billions in the bank maze account, and high rank (RP).
+        Cinematic pans of luxury apartments and yachts.
+        Text: "BILLIONS IN CASH", "ALL UNLOCKS", "MODDED OUTFITS".
+        Hip-hop/Trap beat. flashy transitions.
+        CTA: "Live the High Life - PlayerTradeHub.com".
+        Target: GTA players who want to skip the grind.""",
+        "platforms": ["TikTok", "YouTube"],
+        "expected_views": "25K-100K",
+        "hooks": ["Skipping the grind", "Visual wealth display"]
+    },
+    {
+        "id": 17,
+        "title": "Pokemon GO Shinies & Legendaries",
+        "prompt": """Create a 15-second video for Pokemon GO trading on PlayerTradeHub.
+        Showcase rare shiny legendaries (Shiny Rayquaza, Mewtwo) and regional exclusives.
+        AR-style view of pokemon appearing in real world locations.
+        Sparkle effects for shiny pokemon.
+        Text: "COMPLETE YOUR POKEDEX", "SHINY LEGENDARIES", "WORLDWIDE TRADING".
+        Upbeat, adventure-style music.
+        CTA: "Catch 'Em All - PlayerTradeHub.com".
+        Target: Pokemon GO collectors and completionists.""",
+        "platforms": ["Instagram", "TikTok"],
+        "expected_views": "10K-40K",
+        "hooks": ["Completionism", "Rarity of shiny legendaries"]
+    },
+    {
+        "id": 18,
+        "title": "Clash of Clans Maxed Bases",
+        "prompt": """Generate a 15-second video for Clash of Clans accounts on PlayerTradeHub.
+        Show a fully maxed Town Hall (latest level) with all walls and heroes maxed.
+        Time-lapse of a base being built or defending successfully.
+        Text: "MAX TOWN HALL", "HEROES MAXED", "WAR READY".
+        Epic, tribal war drum music.
+        CTA: "Lead Your Clan - PlayerTradeHub.com".
+        Target: Mobile strategy gamers, clan leaders.""",
+        "platforms": ["YouTube", "TikTok"],
+        "expected_views": "15K-50K",
+        "hooks": ["Time-saving", "Power fantasy of maxed base"]
+    },
+    {
+        "id": 19,
+        "title": "Path of Exile Currency (Divine Orbs)",
+        "prompt": """Create a 15-second video for Path of Exile currency trading on PlayerTradeHub.
+        Show stacks of Divine Orbs and Mirrors of Kalandra in inventory.
+        Show a character one-shotting bosses with expensive gear.
+        Dark, gothic visual style with gold highlights for currency.
+        Text: "CHEAP DIVINES", "INSTANT DELIVERY", "GEAR UP FAST".
+        Intense, dark ambient music.
+        CTA: "Dominate the League - PlayerTradeHub.com".
+        Target: ARPG hardcore players, league starters.""",
+        "platforms": ["YouTube", "Instagram"],
+        "expected_views": "5K-25K",
+        "hooks": ["League start advantage", "Power progression"]
+    },
+    {
+        "id": 20,
+        "title": "FIFA/FC Ultimate Team Coins",
+        "prompt": """Generate a 15-second video for FC 24/FIFA Ultimate Team coins on PlayerTradeHub.
+        Show opening a pack and getting a top icon/TOTY player (Mbappe, Pele).
+        Display coin balance increasing rapidly.
+        Text: "BUILD YOUR DREAM TEAM", "CHEAP COINS", "BAN FREE GUARANTEE".
+        Stadium atmosphere sound effects and energetic sports music.
+        CTA: "Score More Goals - PlayerTradeHub.com".
+        Target: FIFA/FC players, competitive FUT players.""",
+        "platforms": ["TikTok", "Instagram"],
+        "expected_views": "30K-120K",
+        "hooks": ["Pack opening dopamine", "Competitive advantage"]
     }
 ]
 
@@ -545,19 +692,60 @@ class YouTubePoster(PlatformPoster):
 # ═══════════════════════════════════════════════════════════════════════════
 
 def generate_captions(prompt_data: Dict, platform: str) -> str:
-    """Generate platform-specific captions"""
+    """Generate platform-specific captions with dynamic hashtags and titles"""
 
     title = prompt_data.get("title", "")
-    hashtags_map = {
-        "TikTok": " #GamingMarketplace #TradeNow #PlayerTradeHub #GamingDeals #Valorant #Roblox #LeagueOfLegends #CS2 #Tarkov #WoW",
-        "Instagram": " #playertradehub #gamingmarketplace #gaming #tradecommunity #skins #marketplace",
-        "YouTube": "",  # YouTube doesn't need hashtags in description
-    }
+    
+    # Base hashtags for all gaming content
+    base_hashtags = ["#gaming", "#gamer", "#playertradehub", "#marketplace"]
+    
+    # Specific hashtags based on the prompt/game
+    specific_hashtags = []
+    title_lower = title.lower()
+    
+    if "valorant" in title_lower:
+        specific_hashtags = ["#valorant", "#valorantclips", "#valorantskins", "#riotgames"]
+    elif "roblox" in title_lower:
+        specific_hashtags = ["#roblox", "#robloxfyp", "#robloxedit", "#robloxavatar"]
+    elif "league" in title_lower:
+        specific_hashtags = ["#leagueoflegends", "#lol", "#riot", "#lolesports"]
+    elif "cs2" in title_lower or "knife" in title_lower:
+        specific_hashtags = ["#cs2", "#counterstrike", "#csgo", "#cs2skins"]
+    elif "tarkov" in title_lower:
+        specific_hashtags = ["#escapefromtarkov", "#tarkov", "#eft", "#tarkovmemes"]
+    elif "wow" in title_lower or "warcraft" in title_lower:
+        specific_hashtags = ["#worldofwarcraft", "#wow", "#warcraft", "#blizzard"]
+    elif "rocket league" in title_lower:
+        specific_hashtags = ["#rocketleague", "#rl", "#rocketleagueclips", "#rltrading"]
+    elif "fortnite" in title_lower:
+        specific_hashtags = ["#fortnite", "#fortniteclips", "#fortniteskins", "#ogfortnite"]
+    elif "gta" in title_lower:
+        specific_hashtags = ["#gta5", "#gtaonline", "#gtav", "#rockstargames"]
+    elif "pokemon" in title_lower:
+        specific_hashtags = ["#pokemongo", "#pokemon", "#shinypokemon", "#pogo"]
+    elif "clash" in title_lower:
+        specific_hashtags = ["#clashofclans", "#coc", "#clash", "#mobilegaming"]
+    elif "fifa" in title_lower or "fc 24" in title_lower:
+        specific_hashtags = ["#eafc24", "#fifa", "#fut", "#ultimateteam"]
+    
+    # Generic trading/money hashtags
+    trading_hashtags = ["#trading", "#makemoney", "#sidehustle", "#passiveincome", "#investing", "#crypto", "#deals"]
+    
+    # Combine and randomize
+    all_hashtags = base_hashtags + specific_hashtags + random.sample(trading_hashtags, k=min(3, len(trading_hashtags)))
+    
+    # Shuffle and pick a subset (e.g., 10-15 hashtags for TikTok/Insta)
+    random.shuffle(all_hashtags)
+    selected_hashtags = " ".join(all_hashtags[:15])
+
+    # Dynamic Titles/Hooks
+    hooks = prompt_data.get("hooks", [])
+    hook = random.choice(hooks) if hooks else title
 
     captions_map = {
-        "TikTok": f"🎮 {title}\n\nTrade exclusive gaming items on PlayerTradeHub! 🚀\nCheck out our marketplace for the best deals!\n\nPlayerTradeHub.com{hashtags_map['TikTok']}",
-        "Instagram": f"🎮 {title}\n\nExclusive gaming marketplace 🚀\nBuy • Sell • Trade\n\nLink in bio → PlayerTradeHub.com{hashtags_map['Instagram']}",
-        "YouTube": f"{title} - PlayerTradeHub Marketplace\n\nJoin thousands of gamers trading exclusive skins and items!\n\nVisit: PlayerTradeHub.com\n\nSupported Games:\n• Valorant\n• Roblox\n• League of Legends\n• CS2\n• Escape from Tarkov\n• World of Warcraft",
+        "TikTok": f"🎮 {title}\n\n{hook} 🚀\n\nTrade now on PlayerTradeHub!\n\n{selected_hashtags}",
+        "Instagram": f"🎮 {title}\n\n{hook} 🚀\nLink in bio to trade!\n\n{selected_hashtags}",
+        "YouTube": f"{title} - {hook}\n\nTrade exclusive gaming items on PlayerTradeHub.com!\n\n#shorts {selected_hashtags}",
     }
 
     return captions_map.get(platform, captions_map["TikTok"])
@@ -602,7 +790,10 @@ class PlayerTradeHubSystem:
         prompt_data = PLAYERTRADEHUB_PROMPTS[prompt_id - 1]
         prompt_text = prompt_data["prompt"]
 
-        output_filename = f"playertradehub_{prompt_id:02d}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.mp4"
+        # Clean title for filename
+        clean_title = "".join(x for x in prompt_data['title'] if x.isalnum() or x in " -_").strip().replace(" ", "_")
+        
+        output_filename = f"playertradehub_{prompt_id:02d}_{clean_title}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.mp4"
         output_path = os.path.join(CONFIG["output_dir"], output_filename)
 
         logger.info(f"Generating video #{prompt_id}: {prompt_data['title']}")
@@ -725,20 +916,20 @@ class PlayerTradeHubSystem:
 
     def _menu_generate_single(self):
         """Menu: Generate single video"""
-        print("\nAvailable prompts (1-10):")
+        print("\nAvailable prompts (1-20):")
         for i, prompt in enumerate(PLAYERTRADEHUB_PROMPTS, 1):
             print(f"  {i}. {prompt['title']}")
 
         try:
-            prompt_id = int(input("\nEnter prompt ID (1-10): "))
+            prompt_id = int(input("\nEnter prompt ID (1-20): "))
             self.generate_single_video(prompt_id)
         except ValueError:
             print("Invalid input")
 
     def _menu_generate_all(self):
         """Menu: Generate all 10 prompts"""
-        logger.info("Generating all 10 PlayerTradeHub prompts...")
-        videos = self.generate_multiple_videos(list(range(1, 11)))
+        logger.info("Generating all 20 PlayerTradeHub prompts...")
+        videos = self.generate_multiple_videos(list(range(1, 21)))
         print(f"\n✓ Generated {len(videos)} videos")
 
     def _menu_generate_scheduled(self):
@@ -755,7 +946,7 @@ class PlayerTradeHubSystem:
         """Menu: Post a video"""
         video_path = input("Enter video file path: ").strip()
         try:
-            prompt_id = int(input("Enter prompt ID (1-10): "))
+            prompt_id = int(input("Enter prompt ID (1-20): "))
             self.post_video(video_path, prompt_id)
         except ValueError:
             print("Invalid input")
@@ -790,7 +981,7 @@ def main():
     parser.add_argument(
         "--prompt",
         type=int,
-        help="Prompt ID (1-10) for single video generation"
+        help="Prompt ID (1-20) for single video generation"
     )
     parser.add_argument(
         "--quality",
