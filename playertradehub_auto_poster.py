@@ -66,6 +66,21 @@ CONFIG = {
     "logs_dir": "./logs",
 }
 
+# Load config.json if exists to override defaults
+try:
+    if os.path.exists("config.json"):
+        with open("config.json", "r") as f:
+            user_config = json.load(f)
+            # Deep merge for top-level keys
+            for key, value in user_config.items():
+                if key in CONFIG and isinstance(CONFIG[key], dict) and isinstance(value, dict):
+                    CONFIG[key].update(value)
+                else:
+                    CONFIG[key] = value
+            # Ensure api_keys exists if not in CONFIG but in user_config (handled by else above)
+except Exception as e:
+    print(f"Warning: Failed to load config.json: {e}")
+
 # ═══════════════════════════════════════════════════════════════════════════
 # LOGGING SETUP
 # ═══════════════════════════════════════════════════════════════════════════
@@ -606,13 +621,14 @@ class PlatformPoster(ABC):
 class TikTokPoster(PlatformPoster):
     """TikTok video posting"""
 
-    def __init__(self, api_key: str):
-        self.api_key = api_key
+    def __init__(self, client_key: str, client_secret: str):
+        self.client_key = client_key
+        self.client_secret = client_secret
 
     def post(self, video_path: str, caption: str, metadata: Dict) -> bool:
         """Post video to TikTok"""
-        if not self.api_key:
-            logger.warning("TikTok API key not configured - skipping post")
+        if not self.client_key or not self.client_secret:
+            logger.warning("TikTok credentials (client_key/secret) not configured - skipping post")
             return False
 
         try:
@@ -623,8 +639,9 @@ class TikTokPoster(PlatformPoster):
                 return True
 
             # Actual TikTok API integration would go here
-            # Using tiktok.py or official API
-            logger.info(f"✓ Posted to TikTok")
+            # 1. Authenticate using client_key/secret
+            # 2. Upload video
+            logger.info(f"✓ Posted to TikTok (Simulated)")
             return True
 
         except Exception as e:
@@ -772,7 +789,17 @@ class PlayerTradeHubSystem:
         posters = {}
 
         if CONFIG["posting"]["tiktok_enabled"]:
-            posters["TikTok"] = TikTokPoster(CONFIG["api_keys"]["tiktok_api_key"])
+            # Check for client key/secret first (new config), fallback to old api_key if needed
+            client_key = CONFIG["api_keys"].get("tiktok_client_key", "")
+            client_secret = CONFIG["api_keys"].get("tiktok_client_secret", "")
+            
+            # Backward compatibility or if user put api_key in env
+            if not client_key and CONFIG["api_keys"].get("tiktok_api_key"):
+                 client_key = CONFIG["api_keys"].get("tiktok_api_key")
+                 client_secret = "dummy" # Placeholder if using old single-key auth
+
+            posters["TikTok"] = TikTokPoster(client_key, client_secret)
+            
         if CONFIG["posting"]["instagram_enabled"]:
             posters["Instagram"] = InstagramPoster(CONFIG["api_keys"]["instagram_api_key"])
         if CONFIG["posting"]["youtube_enabled"]:

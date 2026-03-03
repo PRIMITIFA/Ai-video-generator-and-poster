@@ -8,11 +8,15 @@
     "height": 1024,
     "aspect_ratio": "9:16"
   },
+  "api_keys": {
+    "tiktok_client_key": "aw0xi9nvecoo1la1",
+    "tiktok_client_secret": "kwAYrvnkoCQ4PMJdam8raBCBKyoqdDRz"
+  },
   "posting": {
-    "tiktok_enabled": false,
+    "tiktok_enabled": true,
     "instagram_enabled": false,
     "youtube_enabled": false,
-    "use_test_mode": true
+    "use_test_mode": false
   },
   "schedule": [
     {
