@@ -259,12 +259,136 @@ class VideoGenerator(ABC):
         """Generate a video from a prompt"""
         pass
 
+class LocalLTXVideoGenerator(VideoGenerator):
+    """Local LTX-2 video generation (GPU-based)"""
+
+    def __init__(self):
+        self.device = "cuda"  # or "cpu" if no GPU
+        self.model = None
+        self._init_model()
+
+    def _init_model(self):
+        """Initialize LTX-2 model from Hugging Face"""
+        try:
+            import torch
+            from diffusers import LTXVideoPipeline
+
+            logger.info("Initializing local LTX-2 model...")
+
+            # Load the model
+            self.model = LTXVideoPipeline.from_pretrained(
+                "Lightricks/LTX-Video",
+                torch_dtype=torch.float16,
+                variant="fp16"
+            )
+            self.model = self.model.to(self.device)
+
+            logger.info("✓ LTX-2 model loaded successfully")
+
+        except ImportError:
+            logger.error("Required packages not installed. Run: pip install diffusers torch")
+            self.model = None
+        except Exception as e:
+            logger.error(f"Failed to initialize LTX-2 model: {str(e)}")
+            self.model = None
+
+    def generate(self, prompt: str, output_path: str) -> bool:
+        """Generate video using local LTX-2 model"""
+
+        if self.model is None:
+            logger.error("LTX-2 model not initialized")
+            return False
+
+        try:
+            Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+
+            logger.info(f"Generating video with local LTX-2: {output_path}")
+            logger.info(f"Prompt: {prompt[:100]}...")
+
+            # Generate video
+            video_frames = self.model(
+                prompt=prompt,
+                height=CONFIG["video_generation"]["height"],
+                width=CONFIG["video_generation"]["width"],
+                num_frames=CONFIG["video_generation"]["frames"],
+                num_inference_steps=self._get_inference_steps(),
+                guidance_scale=7.5,
+            ).frames[0]
+
+            # Save video using ffmpeg
+            self._save_video_frames(video_frames, output_path)
+
+            logger.info(f"✓ Video generated successfully: {output_path}")
+            return True
+
+        except Exception as e:
+            logger.error(f"✗ Local LTX-2 generation failed: {str(e)}")
+            return False
+
+    def _get_inference_steps(self) -> int:
+        """Get inference steps based on quality setting"""
+        quality_steps = {
+            "fast": 8,
+            "balanced": 20,
+            "quality": 30
+        }
+        quality = CONFIG["video_generation"]["quality"]
+        return quality_steps.get(quality, 20)
+
+    def _save_video_frames(self, frames, output_path: str):
+        """Save PIL frames as MP4 video using ffmpeg"""
+        import subprocess
+        import tempfile
+        import os
+
+        try:
+            # Get frame dimensions
+            frame_width, frame_height = frames[0].size
+
+            # Use ffmpeg to create video from frames
+            cmd = [
+                'ffmpeg',
+                '-y',
+                '-f', 'rawvideo',
+                '-vcodec', 'rawvideo',
+                '-s', f'{frame_width}x{frame_height}',
+                '-pix_fmt', 'rgb24',
+                '-r', str(CONFIG["video_generation"]["fps"]),
+                '-i', '-',
+                '-c:v', 'libx264',
+                '-pix_fmt', 'yuv420p',
+                '-preset', 'fast',
+                output_path
+            ]
+
+            process = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+
+            # Write frames to ffmpeg stdin
+            for frame in frames:
+                frame_rgb = frame.convert('RGB')
+                process.stdin.write(frame_rgb.tobytes())
+
+            process.stdin.close()
+            process.wait()
+
+            if process.returncode == 0:
+                logger.info(f"Video saved: {output_path}")
+                return True
+            else:
+                logger.error("FFmpeg error while saving video")
+                return False
+
+        except Exception as e:
+            logger.error(f"Error saving video: {str(e)}")
+            return False
+
+
 class ReplicateVideoGenerator(VideoGenerator):
-    """Replicate.com video generation provider"""
+    """Replicate.com video generation provider (optional fallback)"""
 
     def __init__(self, api_key: str):
         self.api_key = api_key
-        self.model = "andreasjansson/ltx-video"  # LTX-2 model on Replicate
+        self.model = "andreasjansson/ltx-video"
 
     def generate(self, prompt: str, output_path: str) -> bool:
         """Generate video using Replicate API"""
@@ -288,7 +412,6 @@ class ReplicateVideoGenerator(VideoGenerator):
                 }
             )
 
-            # Replicate returns a file path or URL
             if output:
                 logger.info(f"✓ Video generated successfully: {output_path}")
                 return True
@@ -299,8 +422,9 @@ class ReplicateVideoGenerator(VideoGenerator):
 
         return False
 
+
 class FALVideoGenerator(VideoGenerator):
-    """FAL.ai video generation provider"""
+    """FAL.ai video generation provider (optional fallback)"""
 
     def __init__(self, api_key: str):
         self.api_key = api_key
@@ -312,43 +436,12 @@ class FALVideoGenerator(VideoGenerator):
             return False
 
         try:
-            # FAL.ai integration would go here
             logger.info(f"Generating video with FAL.ai: {output_path}")
-            logger.warning("FAL.ai generation not fully implemented - using fallback")
-            return self._create_fallback_video(output_path)
+            logger.warning("FAL.ai generation not fully implemented")
+            return False
 
         except Exception as e:
             logger.error(f"✗ FAL generation failed: {str(e)}")
-            return False
-
-    def _create_fallback_video(self, output_path: str) -> bool:
-        """Create a placeholder video for testing"""
-        try:
-            # This would use ffmpeg or similar to create a test video
-            logger.info(f"Creating placeholder video: {output_path}")
-            return True
-        except Exception as e:
-            logger.error(f"Fallback video creation failed: {str(e)}")
-            return False
-
-class LocalVideoGenerator(VideoGenerator):
-    """Local video generation using ffmpeg (for testing)"""
-
-    def generate(self, prompt: str, output_path: str) -> bool:
-        """Create a test video for demo purposes"""
-        try:
-            logger.info(f"Creating test video: {output_path}")
-            # Would use ffmpeg to create a test video
-            Path(output_path).parent.mkdir(parents=True, exist_ok=True)
-
-            # Create a simple test video file
-            with open(output_path, 'w') as f:
-                f.write(f"TEST_VIDEO_PLACEHOLDER\nPrompt: {prompt}\n")
-
-            logger.info(f"✓ Test video created: {output_path}")
-            return True
-        except Exception as e:
-            logger.error(f"✗ Test video creation failed: {str(e)}")
             return False
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -483,15 +576,8 @@ class PlayerTradeHubSystem:
 
     def _init_video_generator(self) -> VideoGenerator:
         """Initialize the appropriate video generator"""
-        if CONFIG["api_keys"]["replicate_api_key"]:
-            logger.info("Using Replicate as video generator")
-            return ReplicateVideoGenerator(CONFIG["api_keys"]["replicate_api_key"])
-        elif CONFIG["api_keys"]["fal_api_key"]:
-            logger.info("Using FAL.ai as video generator")
-            return FALVideoGenerator(CONFIG["api_keys"]["fal_api_key"])
-        else:
-            logger.info("Using local test generator (set API keys for real generation)")
-            return LocalVideoGenerator()
+        logger.info("Using LOCAL LTX-2 GPU-based video generator")
+        return LocalLTXVideoGenerator()
 
     def _init_posters(self) -> Dict[str, PlatformPoster]:
         """Initialize social media posters"""

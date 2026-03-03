@@ -1,0 +1,89 @@
+✅ CORRECT SETUP BASED ON OFFICIAL HUGGING FACE DOCS
+
+https://huggingface.co/Lightricks/LTX-2
+
+KEY REQUIREMENTS:
+- Python >= 3.12 (CHECK THIS FIRST!)
+- CUDA > 12.7 (NOT 12.1!)
+- PyTorch ~= 2.7
+- Uses 'uv' package manager (NOT pip requirements.txt)
+
+================================================================================
+
+STEP 1: CHECK PYTHON VERSION
+================================================================================
+
+python --version
+
+If it shows 3.12 or higher, continue.
+If LOWER than 3.12, download and install Python 3.12+ from python.org
+
+================================================================================
+
+STEP 2: INSTALL UV PACKAGE MANAGER
+================================================================================
+
+pip install uv
+
+================================================================================
+
+STEP 3: SETUP LTX-2 (Windows Command Prompt)
+================================================================================
+
+cd C:\Users\BOB\LTX-2
+
+uv sync
+
+.venv\Scripts\activate.bat
+
+================================================================================
+
+STEP 4: VERIFY EVERYTHING WORKS
+================================================================================
+
+python -c "import torch; print(f'CUDA: {torch.cuda.is_available()}'); print(f'GPU: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else None}')"
+
+Should show:
+CUDA: True
+GPU: NVIDIA GeForce RTX ...
+
+================================================================================
+
+STEP 5: TEST LTX-2
+================================================================================
+
+python -c "from ltx.models import LTXVideoPipeline; print('✓ LTX-2 Ready!')"
+
+================================================================================
+
+IF ANY STEP FAILS:
+
+1. Python version too old?
+   → Download Python 3.12+ from python.org
+
+2. CUDA version wrong?
+   → Download CUDA 12.7+ from NVIDIA
+   → Check: nvidia-smi
+
+3. uv not found?
+   → pip install uv
+
+4. uv sync fails?
+   → Try: pip install -r requirements.txt (if it exists)
+   → Or: pip install diffusers transformers torch
+
+5. LTX-2 import fails?
+   → Make sure venv is activated: .venv\Scripts\activate.bat
+   → Try: pip install diffusers
+
+================================================================================
+
+AFTER EVERYTHING WORKS:
+
+Read: LTX2_OFFICIAL_CORRECT.md (complete guide)
+
+Then: INTEGRATE_OFFICIAL_LTX2.md (connect to PlayerTradeHub)
+
+================================================================================
+
+DO STEP 1 FIRST - CHECK YOUR PYTHON VERSION!

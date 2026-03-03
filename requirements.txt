@@ -1,35 +1,33 @@
 # PlayerTradeHub Video Generation System Requirements
+# LOCAL LTX-2 VERSION - GPU-based video generation
 
-# Video Generation APIs
-replicate==0.21.0              # Replicate API for video generation
-requests==2.31.0               # HTTP requests library
+# Core Deep Learning (Required for local LTX-2)
+torch>=2.0.0                   # PyTorch GPU support
+torchvision>=0.15.0            # Vision models
+diffusers>=0.28.0              # Hugging Face diffusers for LTX-2
+transformers>=4.40.0           # Hugging Face transformers
+accelerate>=0.29.0             # Acceleration for PyTorch
+xformers>=0.0.25               # Efficient attention (CUDA only)
 
-# Environment & Configuration
-python-dotenv==1.0.0          # Environment variable management
-pydantic==2.5.0                # Data validation
-
-# Social Media APIs
-google-auth==2.27.0            # Google authentication
-google-auth-oauthlib==1.2.0    # OAuth for Google
-google-auth-httplib2==0.2.0    # HTTP library for Google
-google-api-python-client==2.105.0  # YouTube API client
-instagrapi==2.0.0              # Instagram unofficial API
-
-# Scheduling
-schedule==1.2.0                # Job scheduling library
-python-cron==0.0.1             # Cron expression parsing
-
-# Video Processing (Optional)
+# Video Processing
+opencv-python==4.8.0           # Video reading/writing
 ffmpeg-python==0.2.1           # FFmpeg wrapper
-Pillow==10.0.0                 # Image processing
+Pillow>=10.0.0                 # Image processing
+imageio>=2.33.0                # Image I/O
+imageio-ffmpeg>=1.4.1          # FFmpeg for imageio
 
-# Logging & Monitoring
+# Environment & Logging
+python-dotenv==1.0.0           # Environment variables
 colorlog==6.8.0                # Colored logging
 
-# Development/Testing
-pytest==7.4.3                  # Testing framework
-python-dateutil==2.8.2         # Date utilities
+# Scheduling
+schedule==1.2.0                # Job scheduling
 
-# Optional: For advanced users
-torch==2.1.1                   # PyTorch for local GPU (if running locally)
-transformers==4.36.0           # Hugging Face transformers (if local)
+# Social Media APIs (Optional for posting)
+requests==2.31.0               # HTTP requests
+google-auth==2.27.0            # Google authentication
+google-api-python-client==2.105.0  # YouTube API
+python-telegram-bot>=22.0      # Telegram bot control
+
+# System
+python-dateutil==2.8.2         # Date utilities

@@ -30,20 +30,28 @@ Production-ready system for generating 15-second vertical gaming marketplace vid
 
 ## 🚀 Quick Start
 
-### 1. Install
+### 1. Check GPU Support
 ```bash
+nvidia-smi
+# Must show your NVIDIA GPU
+```
+
+If no GPU, see `LOCAL_LTX2_SETUP.md` for installation.
+
+### 2. Install Dependencies
+```bash
+# Create virtual environment
+python -m venv venv
+venv\Scripts\activate  # Windows or source venv/bin/activate on Linux
+
+# Install with CUDA support
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
 pip install -r requirements.txt
 ```
 
-### 2. Get API Key (Free)
-- Visit https://replicate.com/
-- Sign up (free)
-- Create API token
-- Add to `.env`: `REPLICATE_API_KEY=r8_xxxxx`
-
 ### 3. Generate Videos
 ```bash
-# Test mode
+# Test mode (downloads LTX-2 model, generates 2 videos)
 python playertradehub_auto_poster.py test
 
 # Interactive menu
@@ -55,6 +63,8 @@ python playertradehub_auto_poster.py generate --prompt 1
 # Start 24/7 scheduler
 python playertradehub_auto_poster.py run
 ```
+
+**First run will download LTX-2 model (~7-10GB, takes 10-20 min)**
 
 ## 📚 Documentation
 
