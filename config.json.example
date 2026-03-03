@@ -1,0 +1,64 @@
+{
+  "video_generation": {
+    "model": "ltx-2-distilled",
+    "quality": "balanced",
+    "fps": 8,
+    "frames": 121,
+    "width": 576,
+    "height": 1024,
+    "aspect_ratio": "9:16"
+  },
+  "api_keys": {
+    "replicate_api_key": "${REPLICATE_API_KEY}",
+    "tiktok_api_key": "${TIKTOK_API_KEY}",
+    "instagram_api_key": "${INSTAGRAM_API_KEY}",
+    "youtube_api_key": "${YOUTUBE_API_KEY}",
+    "fal_api_key": "${FAL_API_KEY}"
+  },
+  "posting": {
+    "tiktok_enabled": false,
+    "instagram_enabled": false,
+    "youtube_enabled": false,
+    "use_test_mode": true
+  },
+  "schedule": [
+    {
+      "time": "09:00",
+      "prompts": [9],
+      "description": "New User Welcome"
+    },
+    {
+      "time": "14:00",
+      "prompts": [8],
+      "description": "Top Deals & Limited Offers"
+    },
+    {
+      "time": "20:00",
+      "prompts": [7],
+      "description": "Players Making Money"
+    }
+  ],
+  "output": {
+    "output_dir": "./output_videos",
+    "logs_dir": "./logs",
+    "archive_videos": false,
+    "max_local_videos": 100
+  },
+  "quality_settings": {
+    "fast": {
+      "steps": 8,
+      "estimated_time": "30-60 seconds",
+      "cost_per_video": "$0.005"
+    },
+    "balanced": {
+      "steps": 20,
+      "estimated_time": "2-3 minutes",
+      "cost_per_video": "$0.010"
+    },
+    "quality": {
+      "steps": 30,
+      "estimated_time": "4-5 minutes",
+      "cost_per_video": "$0.015"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+# PlayerTradeHub Video Generation System Requirements
+
+# Video Generation APIs
+replicate==0.21.0              # Replicate API for video generation
+requests==2.31.0               # HTTP requests library
+
+# Environment & Configuration
+python-dotenv==1.0.0          # Environment variable management
+pydantic==2.5.0                # Data validation
+
+# Social Media APIs
+google-auth==2.27.0            # Google authentication
+google-auth-oauthlib==1.2.0    # OAuth for Google
+google-auth-httplib2==0.2.0    # HTTP library for Google
+google-api-python-client==2.105.0  # YouTube API client
+instagrapi==2.0.0              # Instagram unofficial API
+
+# Scheduling
+schedule==1.2.0                # Job scheduling library
+python-cron==0.0.1             # Cron expression parsing
+
+# Video Processing (Optional)
+ffmpeg-python==0.2.1           # FFmpeg wrapper
+Pillow==10.0.0                 # Image processing
+
+# Logging & Monitoring
+colorlog==6.8.0                # Colored logging
+
+# Development/Testing
+pytest==7.4.3                  # Testing framework
+python-dateutil==2.8.2         # Date utilities
+
+# Optional: For advanced users
+torch==2.1.1                   # PyTorch for local GPU (if running locally)
+transformers==4.36.0           # Hugging Face transformers (if local)
